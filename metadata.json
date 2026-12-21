@@ -1,0 +1,6 @@
+{
+  "name": "ZarMusic",
+  "description": "ZarMusic — Aplikasi musik dark neon-green & purple liquid glass. Gratis, tanpa iklan, tanpa API key, dengan 21 layar interaktif lengkap, lirik LRCLIB, AI DJ suara Indonesia, karaoke dinilai, Dynamic Player, widget layar utama, dan mode offline.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
