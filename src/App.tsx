@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Lock,
   Radio,
-  RotateCw,
+  Search,
   Upload,
   Zap,
   BatteryCharging,
@@ -24,10 +23,10 @@ import {
 import { createInitialState, INITIAL_TRACKS, makeArtDataUri } from './data/catalog';
 import { searchFreeTracks, zarAudio } from './services/musicEngine';
 import { fetchSyncedLyrics } from './services/lyricsService';
-import { ZarWordmark } from './components/ZarLogo';
+import { ZarLogoIcon, ZarWordmark } from './components/ZarLogo';
 import { BottomNavBar, MiniPlayerBar, PhoneStatusBar, ToggleSwitch, TrackCover } from './components/SharedUI';
 import { DynamicIslandWidget } from './components/DynamicIslandOverlay';
-import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallBanner';
+import { OfflineIndicator } from './components/PWAInstallBanner';
 import {
   HomeScreen,
   LibraryScreen,
@@ -877,31 +876,35 @@ export default function App() {
         state.saver.batterySaver ? 'battery-saver' : ''
       }`}
     >
-      {/* Floating Dynamic Player outside phone when ON */}
+      {/* Floating Dynamic Player (default: TOP CENTER like Dynamic Island, freely draggable & saved) */}
       {state.dynamicPlayer.enabled && !islandHidden && activeScreen !== 7 && (
-        <div className="fixed bottom-3 md:bottom-auto md:top-3 left-1/2 -translate-x-1/2 z-50">
-          <DynamicIslandWidget
-            track={currentTrack}
-            config={state.dynamicPlayer}
-            isPlaying={isPlaying}
-            currentTime={currentTime}
-            currentLyric={activeLyric}
-            isLiked={state.likedIds.includes(currentTrack.id)}
-            audioOnly={state.saver.audioOnly}
-            batterySaver={state.saver.batterySaver}
-            onTogglePlay={togglePlay}
-            onNext={handleNext}
-            onPrev={handlePrev}
-            onToggleLike={() => toggleLike(currentTrack.id)}
-            onOpenPlayer={() => setActiveScreen(4)}
-            onHide={() => setIslandHidden(true)}
-          />
-        </div>
+        <DynamicIslandWidget
+          track={currentTrack}
+          config={state.dynamicPlayer}
+          isPlaying={isPlaying}
+          currentTime={currentTime}
+          currentLyric={activeLyric}
+          isLiked={state.likedIds.includes(currentTrack.id)}
+          audioOnly={state.saver.audioOnly}
+          batterySaver={state.saver.batterySaver}
+          onTogglePlay={togglePlay}
+          onNext={handleNext}
+          onPrev={handlePrev}
+          onToggleLike={() => toggleLike(currentTrack.id)}
+          onOpenPlayer={() => setActiveScreen(4)}
+          onHide={() => setIslandHidden(true)}
+          onPositionChange={(posPatch) =>
+            setState((prev) => ({
+              ...prev,
+              dynamicPlayer: { ...prev.dynamicPlayer, ...posPatch },
+            }))
+          }
+        />
       )}
 
       {/* Toast Feedback */}
       {toast && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full zar-glass-neon text-xs font-semibold text-white shadow-2xl">
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[65] px-4 py-2 rounded-full zar-glass-neon text-xs font-semibold text-white shadow-2xl">
           {toast}
         </div>
       )}
@@ -909,63 +912,48 @@ export default function App() {
       {/* Offline Connectivity Indicator */}
       <OfflineIndicator />
 
-      {/* Top Header */}
-      <header className="w-full px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-2 sm:gap-4 border-b border-white/10">
-        <ZarWordmark size="md" showTagline />
-        <div className="flex items-center gap-2 shrink-0">
-          <PWAInstallButton compact />
-          <div className="hidden md:flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setState((p) => ({
-                  ...p,
-                  dynamicPlayer: { ...p.dynamicPlayer, enabled: !p.dynamicPlayer.enabled },
-                }));
-                setIslandHidden(false);
-              }}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                state.dynamicPlayer.enabled ? 'zar-btn-neon' : 'zar-glass text-white/80'
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5" /> Dynamic {state.dynamicPlayer.enabled ? 'ON' : 'OFF'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveScreen(activeScreen === 8 ? 4 : 8)}
-              className="px-3 py-1.5 rounded-full zar-glass text-xs font-semibold text-white/90 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <Lock className="w-3.5 h-3.5 text-[#22d3ee]" /> Lock Screen
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveScreen(activeScreen === 11 ? 4 : 11)}
-              className="px-3 py-1.5 rounded-full zar-glass text-xs font-semibold text-white/90 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <RotateCw className="w-3.5 h-3.5 text-[#a855f7]" /> {isLandscape ? 'Tegak' : 'Kartu Kaca'}
-            </button>
-          </div>
-        </div>
-      </header>
+      {/* Clean Top Header: ONLY ZarMusic Logo, Search Bar, and Profile Photo */}
+      <header
+        className={`w-full px-4 sm:px-6 lg:px-8 pb-2.5 flex items-center justify-between gap-3 border-b border-white/10 transition-all duration-200 ${
+          state.dynamicPlayer.enabled &&
+          !islandHidden &&
+          activeScreen !== 7 &&
+          (state.dynamicPlayer.positionPreset || 'atas') === 'atas'
+            ? 'pt-[68px] sm:pt-4'
+            : 'pt-3 sm:pt-4'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setActiveScreen(1)}
+          className="shrink-0 cursor-pointer text-left"
+          aria-label="Ke Beranda ZarMusic"
+        >
+          <ZarWordmark size="sm" />
+        </button>
 
-      {/* Mobile compact 01-21 strip */}
-      <div className="lg:hidden px-3 pt-2 pb-1 flex gap-1.5 overflow-x-auto zar-no-scrollbar">
-        {ALL_SCREENS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setActiveScreen(s.id)}
-            className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-              activeScreen === s.id
-                ? 'zar-btn-neon'
-                : 'zar-glass text-white/75'
-            }`}
-          >
-            <span className="font-mono-num opacity-80">{s.num}</span>
-            {s.shortLabel}
-          </button>
-        ))}
-      </div>
+        <button
+          type="button"
+          onClick={() => setActiveScreen(2)}
+          className="flex-1 max-w-sm zar-glass rounded-full px-3.5 py-2 flex items-center gap-2 text-left text-white/60 hover:border-[#65ff4a]/45 transition cursor-pointer min-w-0"
+        >
+          <Search className="w-4 h-4 text-[#65ff4a] shrink-0" />
+          <span className="text-xs truncate">Cari lagu, artis, mood...</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveScreen(9)}
+          aria-label="Buka Profil"
+          className="w-9 h-9 rounded-full overflow-hidden zar-border-glow bg-black/50 flex items-center justify-center shrink-0 cursor-pointer"
+        >
+          {state.profile.photoUrl ? (
+            <img src={state.profile.photoUrl} alt={state.profile.name} className="w-full h-full object-cover" />
+          ) : (
+            <ZarLogoIcon size={28} />
+          )}
+        </button>
+      </header>
 
       {/* Main 3-column Desktop Stage / Centered Phone / Edge-to-Edge Mobile */}
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-0 sm:px-6 lg:px-8 py-0 sm:py-4 grid grid-cols-1 lg:grid-cols-12 gap-0 sm:gap-5 items-start">
@@ -1025,7 +1013,12 @@ export default function App() {
             className={`relative transition-all duration-300 rounded-none sm:rounded-[40px] p-0 sm:p-2 sm:zar-glass-strong sm:border sm:border-white/20 sm:shadow-[0_28px_80px_rgba(0,0,0,0.8)] ${
               isLandscape
                 ? 'w-full max-w-[780px] aspect-[16/9]'
-                : 'w-full sm:max-w-[392px] h-[calc(100dvh-108px)] sm:h-[780px]'
+                : state.dynamicPlayer.enabled &&
+                    !islandHidden &&
+                    activeScreen !== 7 &&
+                    (state.dynamicPlayer.positionPreset || 'atas') === 'atas'
+                  ? 'w-full sm:max-w-[392px] h-[calc(100dvh-124px)] sm:h-[780px]'
+                  : 'w-full sm:max-w-[392px] h-[calc(100dvh-64px)] sm:h-[780px]'
             }`}
           >
             {/* Inner Phone Display */}
@@ -1038,22 +1031,26 @@ export default function App() {
 
               {renderScreen()}
 
-              {showMiniPlayer && (
-                <MiniPlayerBar
-                  track={currentTrack}
-                  isPlaying={isPlaying}
-                  isLiked={state.likedIds.includes(currentTrack.id)}
-                  audioOnly={state.saver.audioOnly}
-                  progressPct={progressPct}
-                  onOpenPlayer={() => setActiveScreen(4)}
-                  onTogglePlay={togglePlay}
-                  onNext={handleNext}
-                  onToggleLike={() => toggleLike(currentTrack.id)}
-                />
-              )}
-
-              {showBottomNav && (
-                <BottomNavBar activeScreen={activeScreen} onNavigate={setActiveScreen} />
+              {/* Mini Player + Floating Liquid Glass Bottom Menu */}
+              {(showMiniPlayer || showBottomNav) && (
+                <div className="px-2.5 pb-2.5 pt-1 flex flex-col gap-1.5 shrink-0 bg-gradient-to-t from-[#05060b]/95 via-[#05060b]/60 to-transparent">
+                  {showMiniPlayer && (
+                    <MiniPlayerBar
+                      track={currentTrack}
+                      isPlaying={isPlaying}
+                      isLiked={state.likedIds.includes(currentTrack.id)}
+                      audioOnly={state.saver.audioOnly}
+                      progressPct={progressPct}
+                      onOpenPlayer={() => setActiveScreen(4)}
+                      onTogglePlay={togglePlay}
+                      onNext={handleNext}
+                      onToggleLike={() => toggleLike(currentTrack.id)}
+                    />
+                  )}
+                  {showBottomNav && (
+                    <BottomNavBar activeScreen={activeScreen} onNavigate={setActiveScreen} floating />
+                  )}
+                </div>
               )}
 
               {/* Bottom Sheet Overlay for Screen 10 (tap cover on Player / Lock Screen) */}

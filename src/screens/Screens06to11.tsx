@@ -40,6 +40,7 @@ import {
   AppearanceConfig,
   ChatMessage,
   DynamicPlayerConfig,
+  DynamicPositionPreset,
   LockCardBackground,
   MoodId,
   PlayerLayoutMode,
@@ -51,6 +52,7 @@ import { formatTime } from '../services/lyricsService';
 import { ScreenHeader, ToggleSwitch, TrackCover, WaveformBars } from '../components/SharedUI';
 import { ZarLogoIcon } from '../components/ZarLogo';
 import { DynamicIslandWidget } from '../components/DynamicIslandOverlay';
+import { PWAInstallButton } from '../components/PWAInstallBanner';
 
 /* =========================================================
    06 AI AGEN (Zero API Key Local Smart Assistant)
@@ -385,6 +387,58 @@ export const DynamicPlayerScreen: React.FC<{
           />
         </div>
 
+        {/* Posisi */}
+        <div className="zar-glass rounded-2xl p-3 space-y-2 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-white">Posisi</span>
+            <span className="text-[10px] text-[#65ff4a] capitalize">
+              {config.positionPreset || 'atas'}
+            </span>
+          </div>
+          <p className="text-[10px] text-white/55">
+            Geser bebas pakai jari atau mouse di layar, atau pilih posisi cepat:
+          </p>
+          <div className="grid grid-cols-3 gap-1.5">
+            {(
+              [
+                { id: 'bebas', label: 'Bebas' },
+                { id: 'atas', label: 'Atas' },
+                { id: 'tengah', label: 'Tengah' },
+                { id: 'bawah', label: 'Bawah' },
+                { id: 'kiri', label: 'Kiri' },
+                { id: 'kanan', label: 'Kanan' },
+              ] as { id: DynamicPositionPreset; label: string }[]
+            ).map((pos) => (
+              <button
+                key={pos.id}
+                type="button"
+                onClick={() =>
+                  patch({
+                    positionPreset: pos.id,
+                    ...(pos.id === 'atas' ? { posX: 0.5, posY: 0.02 } : {}),
+                    ...(pos.id === 'tengah' ? { posX: 0.5, posY: 0.45 } : {}),
+                    ...(pos.id === 'bawah' ? { posX: 0.5, posY: 1 } : {}),
+                    ...(pos.id === 'kiri' ? { posX: 0, posY: 0.34 } : {}),
+                    ...(pos.id === 'kanan' ? { posX: 1, posY: 0.34 } : {}),
+                  })
+                }
+                className={`py-1.5 rounded-xl text-[11px] font-semibold cursor-pointer ${
+                  (config.positionPreset || 'atas') === pos.id ? 'zar-btn-neon' : 'bg-white/5 text-white/75'
+                }`}
+              >
+                {pos.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => patch({ positionPreset: 'atas', posX: 0.5, posY: 0.02 })}
+            className="w-full py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-white flex items-center justify-center gap-1 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-[#65ff4a]" /> Atur Ulang Posisi (Atas Tengah)
+          </button>
+        </div>
+
         {/* Actions */}
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -704,6 +758,15 @@ export const ProfileScreen: React.FC<{
           </div>
         </div>
       )}
+
+      {/* Install ZarMusic App cleanly inside Profil */}
+      <div className="flex items-center justify-between gap-2 zar-glass rounded-2xl px-3.5 py-2.5">
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-white">Pasang di Layar Utama</div>
+          <div className="text-[10px] text-white/55">Buka layar penuh & offline</div>
+        </div>
+        <PWAInstallButton compact />
+      </div>
 
       {/* Fitur Pintar Quick Launcher (12-21) */}
       <div className="space-y-1.5">

@@ -216,7 +216,7 @@ export const MiniPlayerBar: React.FC<{
   onNext,
   onToggleLike,
 }) => (
-  <div className="px-3 pb-1.5 shrink-0">
+  <div className="shrink-0">
     <div className="zar-glass-neon rounded-2xl p-2 flex items-center gap-2.5 relative overflow-hidden">
       <button
         type="button"
@@ -269,19 +269,24 @@ export const MiniPlayerBar: React.FC<{
 export const BottomNavBar: React.FC<{
   activeScreen: ScreenId;
   onNavigate: (s: ScreenId) => void;
-}> = ({ activeScreen, onNavigate }) => {
+  floating?: boolean;
+}> = ({ activeScreen, onNavigate, floating = false }) => {
   const items: { id: ScreenId; label: string; icon: React.ReactNode }[] = [
-    { id: 1, label: 'Beranda', icon: <Home className="w-4.5 h-4.5" /> },
-    { id: 2, label: 'Cari', icon: <Search className="w-4.5 h-4.5" /> },
-    { id: 5, label: 'Pustaka', icon: <Library className="w-4.5 h-4.5" /> },
-    { id: 6, label: 'AI Agen', icon: <Sparkles className="w-4.5 h-4.5" /> },
-    { id: 9, label: 'Profil', icon: <User className="w-4.5 h-4.5" /> },
+    { id: 1, label: 'Beranda', icon: <Home className="w-5 h-5" /> },
+    { id: 2, label: 'Cari', icon: <Search className="w-5 h-5" /> },
+    { id: 5, label: 'Perpustakaan', icon: <Library className="w-5 h-5" /> },
+    { id: 6, label: 'AI Agen', icon: <Sparkles className="w-5 h-5" /> },
+    { id: 9, label: 'Profil', icon: <User className="w-5 h-5" /> },
   ];
 
   return (
     <nav
       aria-label="Menu Utama"
-      className="px-2 pt-1.5 pb-2.5 bg-[#070912]/90 backdrop-blur-xl border-t border-white/10 grid grid-cols-5 gap-1 shrink-0"
+      className={`${
+        floating
+          ? 'zar-glass-strong rounded-[28px] px-2 py-1.5 shadow-[0_14px_42px_rgba(0,0,0,0.75)] border border-white/15'
+          : 'px-2 pt-1.5 pb-2.5 bg-[#070912]/90 backdrop-blur-xl border-t border-white/10'
+      } grid grid-cols-5 gap-1 shrink-0`}
     >
       {items.map((item) => {
         const active = activeScreen === item.id;
@@ -290,12 +295,20 @@ export const BottomNavBar: React.FC<{
             key={item.id}
             type="button"
             onClick={() => onNavigate(item.id)}
-            className={`flex flex-col items-center justify-center py-1 rounded-xl transition cursor-pointer ${
-              active ? 'text-[#65ff4a] bg-[#65ff4a]/10' : 'text-white/60 hover:text-white'
+            className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all duration-200 cursor-pointer ${
+              active
+                ? 'bg-gradient-to-br from-[#65ff4a]/22 via-[#22d3ee]/14 to-[#a855f7]/28 text-[#65ff4a] shadow-[0_0_18px_rgba(101,255,74,0.28),inset_0_1px_0_rgba(255,255,255,0.2)]'
+                : 'text-white/50 hover:text-white/85'
             }`}
           >
-            {item.icon}
-            <span className="mt-0.5 text-[10px] font-medium leading-none whitespace-nowrap">
+            <span className={active ? 'drop-shadow-[0_0_8px_rgba(101,255,74,0.8)]' : ''}>
+              {item.icon}
+            </span>
+            <span
+              className={`mt-1 text-[10px] leading-none whitespace-nowrap truncate max-w-full ${
+                active ? 'font-bold bg-gradient-to-r from-[#65ff4a] to-[#c084fc] bg-clip-text text-transparent' : 'font-medium'
+              }`}
+            >
               {item.label}
             </span>
           </button>

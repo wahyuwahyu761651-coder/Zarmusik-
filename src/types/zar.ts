@@ -101,6 +101,8 @@ export interface UserProfile {
   photoUrl: string | null;
 }
 
+export type DynamicPositionPreset = 'bebas' | 'atas' | 'tengah' | 'bawah' | 'kiri' | 'kanan';
+
 export interface DynamicPlayerConfig {
   enabled: boolean;
   size: 'kecil' | 'sedang' | 'besar';
@@ -114,6 +116,9 @@ export interface DynamicPlayerConfig {
   effectStrength: number; // 0 - 100
   animation: 'gelombang' | 'denyut' | 'putar' | 'mati';
   animationSpeed: number; // 0.5 - 2
+  positionPreset: DynamicPositionPreset;
+  posX: number; // 0..1 normalized horizontal anchor
+  posY: number; // 0..1 normalized vertical anchor
 }
 
 export type PlayerLayoutMode = 'tegak' | 'klasik' | 'kartu-kaca';

@@ -356,6 +356,9 @@ export function createInitialState(): PersistedState {
       effectStrength: 75,
       animation: 'gelombang',
       animationSpeed: 1,
+      positionPreset: 'atas',
+      posX: 0.5,
+      posY: 0.02,
     },
     appearance: {
       layout: 'tegak',
